@@ -1,0 +1,130 @@
+ <!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Accounts - FinPulseInsights</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <i class="bi bi-graph-up-arrow"></i>
+                <span class="sidebar-text">FinPulse</span>
+            </div>
+            <ul class="nav flex-column sidebar-nav">
+                <li class="nav-item"><a class="nav-link" th:href="@{/customer/dashboard}"><i class="bi bi-speedometer2"></i> <span class="sidebar-text">Dashboard</span></a></li>
+                <li class="nav-item"><a class="nav-link active" th:href="@{/accounts}"><i class="bi bi-wallet2"></i> <span class="sidebar-text">Accounts</span></a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/transactions}"><i class="bi bi-arrow-left-right"></i> <span class="sidebar-text">Transactions</span></a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/beneficiaries}"><i class="bi bi-people"></i> <span class="sidebar-text">Beneficiaries</span></a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/notifications}"><i class="bi bi-bell"></i> <span class="sidebar-text">Notifications</span></a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/profile}"><i class="bi bi-person"></i> <span class="sidebar-text">Profile</span></a></li>
+                <li class="nav-item mt-auto"><a class="nav-link text-danger" th:href="@{/logout}"><i class="bi bi-box-arrow-right"></i> <span class="sidebar-text">Logout</span></a></li>
+            </ul>
+        </div>
+
+        <div class="main-content">
+            <nav class="dashboard-navbar">
+                <button class="btn btn-link sidebar-toggle" onclick="toggleSidebar()"><i class="bi bi-list fs-4"></i></button>
+                <div class="d-flex align-items-center gap-3">
+                    <div class="avatar-circle bg-primary text-white"><span th:text="${#strings.substring(user.fullName, 0, 1)}"></span></div>
+                </div>
+            </nav>
+
+            <div class="container-fluid p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="fw-bold"><i class="bi bi-wallet2"></i> My Accounts</h4>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createAccountModal">
+                        <i class="bi bi-plus-circle"></i> Open New Account
+                    </button>
+                </div>
+
+                <div th:if="${success}" class="alert alert-success alert-dismissible fade show">
+                    <span th:text="${success}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show">
+                    <span th:text="${error}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <div class="row g-4">
+                    <div th:each="acc : ${accounts}" class="col-md-6 col-lg-4">
+                        <div class="card account-card-glass">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <div>
+                                        <span class="badge bg-info mb-2" th:text="${acc.accountType}"></span>
+                                        <h5 class="fw-bold mb-0" th:text="'₹' + ${#numbers.formatDecimal(acc.balance, 1, 2)}">₹0.00</h5>
+                                    </div>
+                                    <i class="bi fs-3" th:classappend="${acc.active} ? 'bi-check-circle-fill text-success' : 'bi-x-circle-fill text-danger'"></i>
+                                </div>
+                                <hr>
+                                <div class="d-flex justify-content-between">
+                                    <small class="text-muted">Account Number</small>
+                                    <small class="fw-bold" th:text="${acc.accountNumber}"></small>
+                                </div>
+                                <div class="d-flex justify-content-between mt-1">
+                                    <small class="text-muted">Status</small>
+                                    <small th:classappend="${acc.active} ? 'text-success' : 'text-danger'" th:text="${acc.active} ? 'Active' : 'Inactive'"></small>
+                                </div>
+                                <div class="d-flex justify-content-between mt-1">
+                                    <small class="text-muted">Created</small>
+                                    <small th:text="${#temporals.format(acc.createdAt, 'dd-MMM-yyyy')}"></small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(accounts)}" class="col-12">
+                        <div class="text-center py-5">
+                            <i class="bi bi-wallet2 fs-1 text-muted"></i>
+                            <h5 class="mt-3 text-muted">No accounts yet</h5>
+                            <p class="text-muted">Open your first account to get started</p>
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createAccountModal">
+                                <i class="bi bi-plus-circle"></i> Open Account
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Account Modal -->
+    <div class="modal fade" id="createAccountModal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Open New Account</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form th:action="@{/accounts/create}" method="post">
+                                     
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Account Type</label>
+                            <select name="accountType" class="form-select" required>
+                                <option value="">Select account type</option>
+                                <option value="SAVINGS">Savings Account</option>
+                                <option value="CURRENT">Current Account</option>
+                                <option value="FIXED_DEPOSIT">Fixed Deposit</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Create Account</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/script.js}"></script>
+</body>
+</html>

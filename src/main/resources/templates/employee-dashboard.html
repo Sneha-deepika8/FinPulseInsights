@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Dashboard - FinPulseInsights</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <i class="bi bi-person-workspace"></i>
+                <span class="sidebar-text">Employee</span>
+            </div>
+            <ul class="nav flex-column sidebar-nav">
+                <li class="nav-item">
+                    <a class="nav-link active" th:href="@{/employee/dashboard}">
+                        <i class="bi bi-speedometer2"></i> <span class="sidebar-text">Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/employee/customers}">
+                        <i class="bi bi-people"></i> <span class="sidebar-text">Customers</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/employee/verify-accounts}">
+                        <i class="bi bi-shield-check"></i> <span class="sidebar-text">Verify Accounts</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/employee/transactions}">
+                        <i class="bi bi-arrow-left-right"></i> <span class="sidebar-text">Transactions</span>
+                    </a>
+                </li>
+                <li class="nav-item mt-auto">
+                    <a class="nav-link text-danger" th:href="@{/logout}">
+                        <i class="bi bi-box-arrow-right"></i> <span class="sidebar-text">Logout</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="main-content">
+            <nav class="dashboard-navbar">
+                <button class="btn btn-link sidebar-toggle" onclick="toggleSidebar()">
+                    <i class="bi bi-list fs-4"></i>
+                </button>
+                <div class="d-flex align-items-center gap-3">
+                    <span class="badge bg-success">EMPLOYEE</span>
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="avatar-circle bg-success text-white">
+                            <span th:text="${#strings.substring(user.fullName, 0, 1)}"></span>
+                        </div>
+                        <span class="fw-semibold d-none d-md-inline" th:text="${user.fullName}"></span>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="container-fluid p-4">
+                <h4 class="fw-bold mb-4"><i class="bi bi-person-workspace"></i> Employee Dashboard</h4>
+
+                <!-- Stats -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <div class="stat-card bg-gradient-primary">
+                            <div class="stat-icon"><i class="bi bi-people"></i></div>
+                            <div class="stat-info">
+                                <h3 class="mb-0" th:text="${totalCustomers}">0</h3>
+                                <small>Total Customers</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="stat-card bg-gradient-success">
+                            <div class="stat-icon"><i class="bi bi-wallet2"></i></div>
+                            <div class="stat-info">
+                                <h3 class="mb-0" th:text="${totalAccounts}">0</h3>
+                                <small>Active Accounts</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search Customers -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body">
+                        <form th:action="@{/employee/customers/search}" method="get" class="d-flex gap-2">
+                            <input type="text" name="keyword" class="form-control" placeholder="Search by name, username or email..." required>
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Search</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Customers Table -->
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white">
+                        <h6 class="fw-bold mb-0"><i class="bi bi-people"></i> Customers</h6>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Phone</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="c : ${customers}">
+                                        <td th:text="${c.id}"></td>
+                                        <td th:text="${c.fullName}"></td>
+                                        <td th:text="${c.email}"></td>
+                                        <td th:text="${c.phone}">-</td>
+                                        <td>
+                                            <span class="badge" th:classappend="${c.active} ? 'bg-success' : 'bg-danger'" th:text="${c.active} ? 'Active' : 'Inactive'"></span>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(customers)}">
+                                        <td colspan="5" class="text-center text-muted py-4">No customers found</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/script.js}"></script>
+</body>
+</html>
