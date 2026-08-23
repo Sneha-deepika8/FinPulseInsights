@@ -17,8 +17,6 @@ A complete, interview-ready **Java Full Stack Banking Web Application** built wi
 - **JavaScript (ES6)** – Client-Side Functionality
 - **Bootstrap 5** – Responsive UI Framework
 - **Maven** – Dependency Management
-- **Lombok** – Boilerplate Code Reduction
-
 ---
 
 # ✨ Features
@@ -200,23 +198,7 @@ Or run the main application class from your IDE.
 - audit_logs
 - upi_transactions
 
----
 
-# 📸 Screenshots
-
-Add screenshots of:
-
-- Landing Page
-- Login Page
-- Customer Dashboard
-- Employee Dashboard
-- Admin Dashboard
-- Account Management
-- Transaction History
-- User Management
-- Audit Logs
-
----
 
 # 🎯 Future Enhancements
 
@@ -229,8 +211,6 @@ Add screenshots of:
 - Email Notifications
 - REST APIs
 - JWT Authentication
-- Docker Deployment
-- Cloud Deployment
 
 ---
 
